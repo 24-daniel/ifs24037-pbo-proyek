@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/base}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Buat Laporan</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Form Pelaporan Kebersihan</h5>
+                </div>
+                <div class="card-body">
+                    
+                    <form th:action="@{/student/report/save}" method="post" enctype="multipart/form-data" th:object="${reportForm}">
+                        
+                        <!-- 1. DROPDOWN LOKASI (Gedung/Lantai) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lokasi (Gedung / Area)</label>
+                            <select class="form-select" th:field="*{location}" required>
+                                <option value="" disabled selected>-- Pilih Lokasi --</option>
+                                <!-- Mengambil daftar lokasi dari ConstUtil via Controller -->
+                                <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}"></option>
+                            </select>
+                            <small class="text-danger" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></small>
+                        </div>
+
+                        <!-- 2. INPUT DETAIL RUANGAN (Manual) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Detail Ruangan / Posisi</label>
+                            <input type="text" class="form-control" th:field="*{roomName}" 
+                                   placeholder="Contoh: '931', 'Lab Komputer', atau 'Wanita' (jika Toilet)" required>
+                            
+                            <div class="form-text text-muted">
+                                <small><i class="fas fa-info-circle"></i> Jika di kelas tulis nomornya. Jika di toilet tulis Pria/Wanita.</small>
+                            </div>
+                            <small class="text-danger" th:if="${#fields.hasErrors('roomName')}" th:errors="*{roomName}"></small>
+                        </div>
+
+                        <!-- 3. DESKRIPSI -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Deskripsi Masalah</label>
+                            <textarea class="form-control" th:field="*{description}" rows="4" 
+                                      placeholder="Jelaskan detail kebersihan..." required></textarea>
+                            <small class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+                        </div>
+
+                        <!-- 4. FOTO BUKTI -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Bukti Foto (Wajib)</label>
+                            <input type="file" class="form-control" th:field="*{evidencePhoto}" accept="image/*">
+                            <div class="form-text">Format: JPG, PNG. Max 5MB.</div>
+                            <small class="text-danger" th:if="${#fields.hasErrors('evidencePhoto')}" th:errors="*{evidencePhoto}"></small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Kirim Laporan
+                            </button>
+                            <a th:href="@{/student/reports}" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

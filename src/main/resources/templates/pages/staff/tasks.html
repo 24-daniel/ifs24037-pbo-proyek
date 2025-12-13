@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/base}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tugas Saya</title>
+</head>
+<body>
+<div layout:fragment="content">
+    
+    <div class="mb-4">
+        <h2>Daftar Tugas Kebersihan</h2>
+        <p class="text-muted">Selesaikan tugas di bawah ini dan tandai jika sudah selesai.</p>
+    </div>
+
+    <!-- Cek apakah data 'tasks' kosong -->
+    <div th:if="${tasks.empty}" class="alert alert-info">
+        Belum ada tugas yang diberikan kepada Anda.
+    </div>
+
+    <div class="row">
+        <!-- Loop Data Tugas (Variabel 'task' dari list 'tasks') -->
+        <div class="col-md-6 mb-4" th:each="task : ${tasks}">
+            
+            <div class="card shadow-sm h-100">
+                
+                <!-- HEADER: Kuning (Baru) / Hijau (Selesai) -->
+                <div class="card-header text-white d-flex justify-content-between align-items-center"
+                     th:classappend="${task.status.toString() == 'DONE' ? 'bg-success' : 'bg-warning'}">
+                    
+                    <span class="fw-bold">
+                        <i class="fas fa-clipboard-list me-1"></i>
+                        <span th:text="${task.status.toString() == 'DONE' ? 'SELESAI' : 'TUGAS ANDA'}"></span>
+                    </span>
+
+                    <small th:text="${#temporals.format(task.createdAt, 'dd MMM HH:mm')}"></small>
+                </div>
+
+                <!-- BODY -->
+                <div class="card-body">
+                    <h5 class="card-title fw-bold" th:text="${task.location}">LOKASI</h5>
+                    <p class="card-text text-muted" th:text="${task.description}">Deskripsi...</p>
+
+                    <!-- Foto Bukti -->
+                    <div th:if="${task.evidencePhotoUrl}" class="mt-3">
+                        <h6>Bukti Foto:</h6>
+                        <img th:src="@{'/uploads/' + ${task.evidencePhotoUrl}}" 
+                             class="img-fluid rounded border" 
+                             style="max-height: 200px; width: auto;">
+                    </div>
+                </div>
+
+                <!-- FOOTER (LOGIKA TOMBOL) -->
+                <div class="card-footer bg-white p-3 border-top-0">
+                    
+                    <!-- KONDISI 1: Jika BELUM Selesai -> Muncul Tombol Hijau -->
+                    <form th:if="${task.status.toString() != 'DONE'}" 
+                          th:action="@{/staff/report/complete}" method="post">
+                        
+                        <input type="hidden" name="reportId" th:value="${task.id}">
+                        
+                        <button type="submit" class="btn btn-success w-100 fw-bold shadow-sm"
+                                onclick="return confirm('Yakin tugas ini sudah selesai?')">
+                            <i class="fas fa-check me-2"></i> Tandai Selesai
+                        </button>
+                    </form>
+
+                    <!-- KONDISI 2: Jika SUDAH Selesai -> Muncul Tombol Abu-abu (Mati) -->
+                    <button th:if="${task.status.toString() == 'DONE'}" 
+                            class="btn btn-secondary w-100" disabled>
+                        <i class="fas fa-check-double me-2"></i> Sudah Ditandai Selesai
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

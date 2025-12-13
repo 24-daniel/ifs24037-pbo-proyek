@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/base}" xmlns:th="http://www.thymeleaf.org">
+<head><title>Dashboard Admin</title></head>
+<body>
+<div layout:fragment="content">
+
+    <h2 class="mb-4">Dashboard Statistik</h2>
+
+    <!-- Kartu Statistik -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Laporan</h5>
+                    <p class="card-text display-4" th:text="${stats.totalReports}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Pending</h5>
+                    <p class="card-text display-4" th:text="${stats.pendingCount}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Proses</h5>
+                    <p class="card-text display-4" th:text="${stats.inProgressCount}">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Selesai</h5>
+                    <p class="card-text display-4" th:text="${stats.completedCount}">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Manajemen Laporan -->
+    <div class="card">
+        <div class="card-header">Laporan Masuk</div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Tgl</th>
+                        <th>Lokasi</th>
+                        <th>Masalah</th>
+                        <th>Bukti</th>
+                        <th>Status</th>
+                        <th>Petugas</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="rpt : ${reports}">
+                        <td th:text="${#temporals.format(rpt.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+                        <td th:text="${rpt.location}"></td>
+                        <td th:text="${rpt.description}"></td>
+                        <td>
+                            <a th:if="${rpt.evidencePhotoUrl}" th:href="@{'/uploads/' + ${rpt.evidencePhotoUrl}}" target="_blank" class="btn btn-sm btn-info">Lihat Foto</a>
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${rpt.status == 'PENDING' ? 'bg-danger' : (rpt.status == 'IN_PROGRESS' ? 'bg-warning' : 'bg-success')}"
+                                  th:text="${rpt.status}">Status</span>
+                        </td>
+                        <td th:text="${rpt.assignedStaff != null} ? ${rpt.assignedStaff.name} : '-'"></td>
+                        <td>
+                            <!-- Form Assign Staff -->
+                            <form th:if="${rpt.status == 'PENDING'}" th:action="@{/admin/assign}" method="post" class="d-flex">
+                                <input type="hidden" name="reportId" th:value="${rpt.id}">
+                                <select name="staffId" class="form-select form-select-sm me-2" required>
+                                    <option value="">Pilih Staff</option>
+                                    <option th:each="staff : ${staffList}" th:value="${staff.id}" th:text="${staff.name}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Assign</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

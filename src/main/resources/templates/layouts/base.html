@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- Tambahkan ID dan Data Theme -->
+<html lang="id" id="htmlRoot" data-bs-theme="light" data-theme-color="blue"
+      xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - Kebersihan Kampus">Aplikasi Kebersihan</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        const savedColor = localStorage.getItem('color') || 'blue';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        document.documentElement.setAttribute('data-theme-color', savedColor);
+    </script>
+
+    <style>
+        /* CSS Variabel Warna */
+        [data-theme-color="blue"] { --main-color: #0d6efd; --main-text: #ffffff; }
+        [data-theme-color="green"] { --main-color: #198754; --main-text: #ffffff; }
+        [data-theme-color="red"] { --main-color: #dc3545; --main-text: #ffffff; }
+        [data-theme-color="yellow"] { --main-color: #ffc107; --main-text: #000000; }
+        [data-theme-color="black"] { --main-color: #212529; --main-text: #ffffff; }
+        [data-theme-color="white"] { --main-color: #f8f9fa; --main-text: #000000; }
+
+        .navbar-custom { background-color: var(--main-color) !important; }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link, .navbar-custom .btn-link { color: var(--main-text) !important; }
+        .btn-primary { background-color: var(--main-color) !important; border-color: var(--main-color) !important; color: var(--main-text) !important; }
+    </style>
+</head>
+
+<body class="bg-body-tertiary">
+
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-broom me-2"></i>CleanCampus
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+                <!-- MENU KIRI (Hanya Muncul Jika Login) -->
+                <ul class="navbar-nav me-auto" sec:authorize="isAuthenticated()">
+                    <li class="nav-item" sec:authorize="hasAuthority('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('STAFF')">
+                        <a class="nav-link" th:href="@{/staff/tasks}">Tugas Saya</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('MAHASISWA')">
+                        <a class="nav-link" th:href="@{/student/reports}">Laporan Saya</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasAuthority('MAHASISWA')">
+                        <a class="nav-link" th:href="@{/student/report/new}">Lapor Baru</a>
+                    </li>
+                </ul>
+                
+                <!-- Spacer jika belum login agar bagian kanan tetap di kanan -->
+                <ul class="navbar-nav me-auto" sec:authorize="!isAuthenticated()"></ul>
+
+                <!-- BAGIAN KANAN -->
+                <div class="d-flex align-items-center">
+                    
+                    <!-- 1. Dropdown Warna (Selalu Muncul) -->
+                    <div class="dropdown me-2">
+                        <button class="btn btn-link text-decoration-none dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-palette fa-lg"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><h6 class="dropdown-header">Tema Warna</h6></li>
+                            <li><button class="dropdown-item" onclick="changeColor('blue')">Biru</button></li>
+                            <li><button class="dropdown-item" onclick="changeColor('green')">Hijau</button></li>
+                            <li><button class="dropdown-item" onclick="changeColor('red')">Merah</button></li>
+                            <li><button class="dropdown-item" onclick="changeColor('yellow')">Kuning</button></li>
+                            <li><button class="dropdown-item" onclick="changeColor('black')">Hitam</button></li>
+                        </ul>
+                    </div>
+
+                    <!-- 2. Dark Mode (Selalu Muncul) -->
+                    <button class="btn btn-link me-3" id="themeToggle">
+                        <i class="fas fa-moon fa-lg" id="themeIcon"></i>
+                    </button>
+
+                    <!-- 3. BAGIAN INI YANG DIPERBAIKI (USER INFO) -->
+                    <!-- Hanya muncul JIKA SUDAH LOGIN -->
+                    <div sec:authorize="isAuthenticated()" class="d-flex align-items-center">
+                        <a class="me-3 position-relative btn-link" th:href="@{/profile}" title="Notifikasi">
+                            <i class="fas fa-bell fa-lg"></i>
+                        </a>
+                        
+                        <!-- PERBAIKAN DI SINI -->
+                        <!-- Mengambil Role, bukan seluruh objek Principal -->
+                        <span class="me-3 fw-bold">
+                            Halo, 
+                            <span th:text="${#strings.capitalize(#strings.toLowerCase(#authentication.getAuthorities()[0].getAuthority()))}">User</span>
+                        </span>
+                        
+                        <a th:href="@{/auth/logout}" class="btn btn-danger btn-sm rounded-pill px-3">Logout</a>
+                    </div>
+
+                    <!-- 4. JIKA BELUM LOGIN (MUNCULKAN TOMBOL LOGIN) -->
+                    <div sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/auth/login}" class="btn btn-light btn-sm rounded-pill fw-bold text-primary px-4">
+                            Masuk
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" layout:fragment="content"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const htmlRoot = document.getElementById('htmlRoot');
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            updateIcon(currentTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const current = htmlRoot.getAttribute('data-bs-theme');
+                const newTheme = current === 'dark' ? 'light' : 'dark';
+                htmlRoot.setAttribute('data-bs-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateIcon(newTheme);
+            });
+
+            function updateIcon(theme) {
+                if (theme === 'dark') {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            }
+
+            window.changeColor = function(color) {
+                htmlRoot.setAttribute('data-theme-color', color);
+                localStorage.setItem('color', color);
+            }
+            const savedColor = localStorage.getItem('color');
+            if(savedColor) changeColor(savedColor);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/base}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Masuk Aplikasi - CleanCampus</title>
+    <style>
+        .login-bg {
+            background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1986&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            min-height: 100%;
+        }
+        .card-split {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center align-items-center" style="min-height: 85vh;">
+        <div class="col-xl-10 col-lg-12">
+            
+            <div class="card card-split shadow-lg">
+                <div class="row g-0">
+                    
+                    <!-- BAGIAN KIRI: GAMBAR -->
+                    <div class="col-md-6 d-none d-md-block login-bg position-relative">
+                        <div class="position-absolute bottom-0 start-0 p-5 text-white" 
+                             style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                            <h2 class="fw-bold"><i class="fas fa-broom me-2"></i>CleanCampus</h2>
+                            <p class="mb-0">"Kebersihan sebagian dari iman. Mari jaga kampus kita tetap asri."</p>
+                        </div>
+                    </div>
+
+                    <!-- BAGIAN KANAN: FORM -->
+                    <div class="col-md-6 bg-white p-5">
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold text-primary">Selamat Datang</h3>
+                            <p class="text-muted">Silakan login untuk melapor.</p>
+                        </div>
+
+                        <!-- LOGIC ERROR BARU (Sesuai Spring Security) -->
+                        <!-- Cek apakah di URL ada ?error -->
+                        <div th:if="${param.error}" class="alert alert-danger">
+                            Email atau Kata Sandi salah!
+                        </div>
+
+                        <!-- Cek apakah di URL ada ?logout -->
+                        <div th:if="${param.logout}" class="alert alert-info">
+                            Anda berhasil keluar.
+                        </div>
+
+                        <!-- HAPUS th:object, ganti action ke URL processing -->
+                        <form th:action="@{/auth/login/post}" method="post">
+                            
+                            <!-- Email -->
+                            <div class="form-floating mb-3">
+                                <!-- PENTING: name="email" harus sama dengan .usernameParameter di config -->
+                                <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                                <label for="email">Email Kampus</label>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="form-floating mb-4">
+                                <!-- PENTING: name="password" -->
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                                <label for="password">Kata Sandi</label>
+                            </div>
+
+                            <!-- Tombol -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">
+                                    <i class="fas fa-sign-in-alt me-2"></i>MASUK
+                                </button>
+                            </div>
+                            
+                            <div class="text-center mt-4">
+                                <p class="text-muted">Belum punya akun? 
+                                    <a th:href="@{/auth/register}" class="text-decoration-none fw-bold">Daftar Sekarang</a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

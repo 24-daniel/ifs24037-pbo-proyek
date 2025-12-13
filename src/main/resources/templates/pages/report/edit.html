@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layouts/base}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Laporan - CleanCampus</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-edit text-warning"></i> Edit Laporan</h2>
+                <a th:href="@{/student/reports}" class="btn btn-secondary">Kembali</a>
+            </div>
+
+            <!-- Tampilkan Error jika ada -->
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    
+                    <!-- Form Update -->
+                    <form th:action="@{/student/report/update}" th:object="${reportForm}" method="post" enctype="multipart/form-data">
+                        
+                        <!-- PENTING: ID Laporan (Hidden) -->
+                        <input type="hidden" name="reportId" th:value="${reportId}" />
+
+                        <!-- 1. PILIH LOKASI (Dropdown) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lokasi Gedung / Area</label>
+                            <select class="form-select" th:field="*{location}" required>
+                                <option value="" disabled selected>-- Pilih Lokasi --</option>
+                                <option th:each="loc : ${locations}" 
+                                        th:value="${loc}" 
+                                        th:text="${loc}"></option>
+                            </select>
+                            <small class="text-danger" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></small>
+                        </div>
+
+                        <!-- 2. DETAIL RUANGAN -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Detail Ruangan / Nomor</label>
+                            <input type="text" class="form-control" th:field="*{roomName}" 
+                                   placeholder="Contoh: 938, Lab Komputer, atau Kiri (untuk Toilet)" required>
+                            <small class="text-danger" th:if="${#fields.hasErrors('roomName')}" th:errors="*{roomName}"></small>
+                        </div>
+
+                        <!-- 3. DESKRIPSI -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Deskripsi Masalah</label>
+                            <textarea class="form-control" rows="4" th:field="*{description}" required></textarea>
+                            <small class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+                        </div>
+
+                        <!-- 4. FOTO BUKTI (Preview & Ganti) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Bukti Foto</label>
+                            
+                            <!-- Tampilkan foto lama jika ada -->
+                            <div th:if="${currentPhoto != null}" class="mb-2 p-2 border rounded bg-light">
+                                <p class="small text-muted mb-1">Foto saat ini:</p>
+                                <img th:src="@{'/uploads/' + ${currentPhoto}}" class="img-thumbnail" style="max-height: 150px;">
+                                
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" th:field="*{removePhoto}" id="removePhoto">
+                                    <label class="form-check-label text-danger" for="removePhoto">
+                                        Hapus foto ini?
+                                    </label>
+                                </div>
+                            </div>
+
+                            <p class="small text-muted mt-2">Unggah foto baru jika ingin mengganti:</p>
+                            <input type="file" class="form-control" th:field="*{evidencePhoto}" accept="image/*">
+                            <small class="text-danger" th:if="${#fields.hasErrors('evidencePhoto')}" th:errors="*{evidencePhoto}"></small>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-warning text-white fw-bold">
+                                <i class="fas fa-save me-2"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
